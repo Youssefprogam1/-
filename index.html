@@ -182,14 +182,14 @@ async function pull(t){const since=new Date((S.lp||0)-6e5).toISOString();
   if(k=='u'&&!S.sup&&d&&(d.st=='ok'||d.st=='no')&&S.me&&w.id==S.me){const q0=U(S.me);if(q0&&q0.st!=d.st){q0.st=d.st;q0.why=d.why;delete S.qq[w.id];S.sg[w.id]={k:'u',s:hh(JSON.stringify(q0,(a,v)=>a=='_t'?undefined:v))};ch=1}}
   if(!KS.includes(k)||!IDR.test(String(w.id))||S.qq[w.id]||d===null)continue;const L=S[k],ix=L.findIndex(x=>ik(x)==w.id),sg=()=>hh(JSON.stringify(d,(a,v)=>a=='_t'?undefined:v));
   if(d._x){if(ix>=0){L.splice(ix,1);delete S.sg[w.id];ch=1}continue}
-  if(k=='q'){if(ix<0&&S.sup&&!d.r)nq++;else if(ix>=0&&!L[ix].r&&d.r&&d.by&&d.by==S.qt)nr++}if(ix<0){L.push(d);S.sg[w.id]={k,s:sg()};ch=1}else if((d._t||0)>(L[ix]._t||0)){L[ix]=d;S.sg[w.id]={k,s:sg()};ch=1}}
+  if(k=='q'&&!d.dm){if(ix<0&&S.sup&&!d.r)nq++;else if(ix>=0&&!L[ix].r&&d.r&&d.by&&d.by==S.qt)nr++}if(k=='q'&&d.dm&&ix<0&&dmSeen&&d.by!=(S.sup?'sup':S.qt)){const pq=S.q.find(x=>ik(x)==d.dm);if(pq&&(S.sup||pq.by==S.qt))ntf('رسالة جديدة 💬',String(d.t||'').slice(0,60),'dm'+d.dm)}if(ix<0){L.push(d);S.sg[w.id]={k,s:sg()};ch=1}else if((d._t||0)>(L[ix]._t||0)){L[ix]=d;S.sg[w.id]={k,s:sg()};ch=1}}
  if(dedupe())ch=1;if(S.synced){if(nq)ntf('سؤال جديد 💬','وصلك '+(nq>1?nq+' أسئلة جديدة':'سؤال جديد'),'q');if(nr)ntf('رد على سؤالك 💬','المشرف رد على سؤالك','r')}return ch}
 async function sync(){if(!SB.url||busy||!navigator.onLine){ui();return}busy=1;
  try{ER='';diff();const t=await bearer();let pe=0;const snap={...S.qq},ks=Object.keys(snap).filter(i=>S.sup||['u','q','pu'].includes(snap[i].k)),now=new Date().toISOString();
   if(ks.length){const rows=ks.map(i=>{const q=snap[i];if(q.x)return{id:i,kind:q.k,data:{_x:1,_t:q.t},updated_at:now};if(q.k=='cfg')return{id:'cfg',kind:'cfg',data:{fast:S.fast,com:S.com||'',lock:S.lock?1:0,_t:S.ft},updated_at:now};const it=S[q.k].find(x=>ik(x)==i);return it?{id:i,kind:q.k,data:it,updated_at:now}:null}).filter(Boolean);
    if(rows.length){try{const p=await fx(SB.url+'/rest/v1/items?on_conflict=id',{method:'POST',headers:{...HD(t),Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows)});if(!p.ok){ER='push '+p.status+' '+(await p.text()).slice(0,90);throw 1}}catch(x){pe=1;if(!ER)ER='push '+(x&&x.message||x)}}
    if(!pe)ks.forEach(i=>{if(S.qq[i]&&S.qq[i].t===snap[i].t)delete S.qq[i]})}
-  const ch=await pull(t);if(S.sup){try{const pv=await rpcT('sup_private',{},t),ps=JSON.stringify(pv);if(ps!==PRVs){PRV=pv||{};PRVs=ps;PRVd=1}}catch(x){}}ST=pe?0:1;diff();save();const f=document.activeElement;if((ch||PRVd)&&!(f&&/INPUT|TEXTAREA/.test(f.tagName))){PRVd=0;r()}}catch(x){ST=0;if(!ER)ER=String(x&&x.message||x)}
+  const ch=await pull(t);dmSeen=1;if(S.sup){try{const pv=await rpcT('sup_private',{},t),ps=JSON.stringify(pv);if(ps!==PRVs){PRV=pv||{};PRVs=ps;PRVd=1}}catch(x){}}ST=pe?0:1;diff();save();const f=document.activeElement;if((ch||PRVd)&&!(f&&/INPUT|TEXTAREA/.test(f.tagName))){PRVd=0;r()}}catch(x){ST=0;if(!ER)ER=String(x&&x.message||x)}
  busy=0;ui()}
 function ui(){const el=$('#st');if(!el)return;el.textContent=navigator.onLine&&!ER?'🟢 أونلاين':'🔴 أوفلاين'}
 
@@ -249,7 +249,7 @@ function addSh(){const n=$('#sn').value.trim(),p=+$('#sp').value,d=$('#sd').valu
 const qt=()=>S.qt||(S.qt=Date.now().toString(36)+Math.random().toString(36).slice(2,8));
 const Q=i=>S.q.find(x=>ik(x)==i);
 async function repl(i){const q=Q(i);if(!q)return;const t=await md('اكتب الرد',q.r||'',1);if(t!==null&&t.trim()){q.r=t.trim();q.rd=day();sv()}}
-async function dq(i){if(!await md('حذف السؤال؟'))return;S.q=S.q.filter(x=>ik(x)!=i);sv()}
+async function dq(i){if(!await md('حذف السؤال؟'))return;S.q=S.q.filter(x=>ik(x)!=i&&x.dm!=i);sv()}
 async function chpw(){const a=await md('اكتب باسورد جديد للمشرف (8 حروف أو أرقام على الأقل)','',2);if(a===null)return;if(a.length<8)return tt('الباسورد قصير');
  const b=await md('اكتبه تاني للتأكيد','',2);if(b!==a)return tt('مش متطابقين');
  try{const r=await fx(SB.url+'/auth/v1/user',{method:'PUT',headers:{apikey:SB.key,Authorization:'Bearer '+await bearer(),'Content-Type':'application/json'},body:JSON.stringify({password:a})});if(r.ok){try{await fx(SB.url+'/auth/v1/logout?scope=others',{method:'POST',headers:{apikey:SB.key,Authorization:'Bearer '+S.tk}})}catch(x){}}tt(r.ok?'اتغير الباسورد، والباسورد القديم وأي جهاز تاني اتفصل ✓':'ماقدرناش نغير الباسورد، سجل دخول تاني وجرب')}catch(x){tt('محتاج نت لتغيير الباسورد')}}
@@ -330,7 +330,7 @@ const rep=()=>{const mo=S.mo||day().slice(0,7),ms=S.u.filter(u=>u.st=='ok');
  if(S.rm&&U(S.rm))return repOne(U(S.rm),mo);
  const rows=ms.map(u=>{const cn=rcalc(u,mo),c=k=>{const o=(u.ov||{})[mo],h=o&&k in o;return `<td class="${h?'ed':''}" onclick="rc(${u.id},'${k}')">${rv(u,mo,k,cn)}</td>`};return `<tr><td onclick="S.rm=${u.id};sv()" style="cursor:pointer;text-decoration:underline">${e(u.name)}</td>${c('at')}${K.map(([k])=>c(k)).join('')}</tr>`}).join('');
  return `<div class="card"><h2>كشف الشهر</h2><input type="month" value="${mo}" onchange="S.mo=this.value;sv()"><select onchange="S.rm=+this.value||0;sv()"><option value="">عرض مخدوم واحد بس...</option>${ms.map(u=>`<option value="${u.id}">${e(u.name)}</option>`).join('')}</select><div style="overflow-x:auto"><table class="rt"><tr><th>الاسم</th><th>حضور</th>${K.map(([,n])=>`<th>${n}</th>`).join('')}</tr>${rows||'<tr><td colspan="14">مفيش مخدومين</td></tr>'}</table></div><small>الأرقام = عدد المرات في الشهر. دوس على أي رقم عشان تعدّله، ودوس على الاسم عشان تشوف الشهر بتاعه لوحده. الأرقام المعدّلة بلون مختلف. أي تعديل بيغيّر نقاط المخدوم وجدول مهامه (بيتشال/بيتضاف من آخر الأيام، والنقاط عمرها ما تنزل عن صفر).</small><br><button class="ln" onclick="rcReset()">إلغاء كل تعديلات الشهر ده</button> <button class="ln" onclick="rz()">تصفير جدول الشهر</button> <button class="ln" onclick="rzUndo()">إلغاء التصفير</button> <button class="ln" onclick="xl()">تنزيل إكسل</button> <button class="ln" onclick="go('m')">رجوع</button></div>`};
-const quest=(a,m)=>m?`<div class="card"><h2>الأسئلة</h2>${S.q.slice().reverse().map(q=>`<div class="it"><b>${e(q.n)}</b> <small>${q.d||''}</small><p>${e(q.t)}</p>${q.r?`<p style="color:var(--b)">↩ ${e(q.r)}</p>`:''}<button onclick="repl('${ik(q)}')">${q.r?'تعديل الرد':'رد'}</button> <button class="ln" onclick="dq('${ik(q)}')">حذف</button></div>`).join('')||'مفيش أسئلة'}</div>`:`<div class="card"><h2>اسأل أي سؤال</h2><textarea id="qt" rows="4" placeholder="اكتب سؤالك"></textarea><label><input id="qa" type="checkbox" style="width:auto"> عدم إظهار اسم المرسل</label><br><button class="big" onclick="ask()">إرسال</button></div><div class="card"><h2>أسئلتي</h2>${S.q.filter(q=>q.by&&q.by==S.qt).reverse().map(q=>`<div class="it"><p>${e(q.t)}</p>${q.r?`<p style="color:var(--b)">↩ ${e(q.r)}</p>`:'<small>لسه مفيش رد</small>'}</div>`).join('')||'لسه ماسألتش'}</div>`;
+const quest=(a,m)=>m?`<div class="card"><h2>الأسئلة</h2>${S.q.filter(x=>!x.dm).slice().reverse().map(q=>`<div class="it"><b>${e(q.n)}</b> <small>${q.d||''}</small><p>${e(q.t)}</p>${q.r?`<p style="color:var(--b)">↩ ${e(q.r)}</p>`:''}<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><button onclick="repl('${ik(q)}')">${q.r?'تعديل الرد':'رد'}</button>${q.r?`<button onclick="dmOpen('${ik(q)}')">افتح مناقشة${dmN(ik(q))?' ('+dmN(ik(q))+')':''}</button>`:''} <button class="ln" onclick="dq('${ik(q)}')">حذف</button></div></div>`).join('')||'مفيش أسئلة'}</div>`:`<div class="card"><h2>اسأل أي سؤال</h2><textarea id="qt" rows="4" placeholder="اكتب سؤالك"></textarea><label><input id="qa" type="checkbox" style="width:auto"> عدم إظهار اسم المرسل</label><br><button class="big" onclick="ask()">إرسال</button></div><div class="card"><h2>أسئلتي</h2>${S.q.filter(q=>!q.dm&&q.by&&q.by==S.qt).reverse().map(q=>`<div class="it"><p>${e(q.t)}</p>${q.r?`<p style="color:var(--b)">↩ ${e(q.r)}</p><button onclick="dmOpen('${ik(q)}')">افتح مناقشة${dmN(ik(q))?' ('+dmN(ik(q))+')':''}</button>`:'<small>لسه مفيش رد</small>'}</div>`).join('')||'لسه ماسألتش'}</div>`;
 const album=()=>`<div class="card"><h2>Memory Album</h2>${S.sup?`<input id="ai" type="file" accept="image/*"><button onclick="addAl()">رفع صورة</button><hr>`:''}<div class="g">${S.al.map((x,i)=>`<div><img src="${x.m}" alt=""><a class="btn" download="tayo.jpg" href="${x.m}">تنزيل</a>${S.sup?` <button class="ln" onclick="delAl(${i})">حذف</button>`:''}</div>`).join('')||'لسه مفيش صور'}</div></div>`;
 const notes=()=>`<div class="card"><h2>الإشعارات</h2>${S.sup?`<textarea id="nt" rows="2" placeholder="اكتب إشعار"></textarea><button onclick="addN()">نشر</button><hr>`:''}${S.n.filter(n=>!n.co&&!n.tl).map(n=>`<div class="it">${e(n.t)}<br><small>${n.d}</small>${S.sup?` <button class="ln" onclick="delN('${ik(n)}')">حذف</button>`:''}</div>`).join('')||'مفيش إشعارات'}</div>`;
 const sets=a=>`<div class="card"><h2>الإعدادات</h2><b>المظهر</b><div class="tg">${THEMES.map(([id,n],i)=>{const c=i==0?['#ffffff','#e7e7e4']:i==1?['#151b2e','#0b0d10']:[TC[i-2][0],TC[i-2][1]],tx=i==0?'#111318':i==1?'#e8eaed':TT[i-2];return `<button class="tp${thSel()==id?' sel':''}" style="background:linear-gradient(135deg,${c[0]},${c[1]});color:${tx}" onclick="setTheme('${id}')">${e(n)}</button>`}).join('')}</div></div>
@@ -345,15 +345,39 @@ let WKO=0;
 function wkc(x){const k='<h2>جدول الأسبوع</h2>';if(x.indexOf(k)<0||x.indexOf('<div class="card">')!=0)return x;return '<details class="card"'+(WKO?' open':'')+' ontoggle="WKO=this.open"><summary>'+k+'</summary>'+x.slice(18).replace(k,'').slice(0,-6)+'</details>'}
 function pgSplit(h,w){try{const out=[];let d=0,st=-1,re=/<(\/?)(div|details)\b/g,m;while((m=re.exec(h))){if(!m[1]){if(d==0)st=m.index;d++}else{d--;if(d==0&&st>=0){out.push(h.slice(st,h.indexOf('>',m.index)+1));st=-1}}}
  return out.filter(x=>{const q=/<h2>([^<]*)/.exec(x),shop=q&&/Top 10|shop/i.test(q[1]);return w=='p'?shop:!shop}).map(x=>w=='p'?x:wkc(x)).join('')}catch(x){return h}}
+
+/* ===== المناقشات: زرار "افتح مناقشة" على رد المشرف. كل رسالة صف في نفس جدول items بعلامة dm، ومش بتظهر في قائمة الأسئلة ===== */
+let dmSeen=0;
+const dmOf=id=>S.q.filter(x=>x.dm==id).sort((x,y)=>(x._t||0)-(y._t||0));
+const dmN=id=>dmOf(id).length;
+const dmMine=x=>S.sup?x.by=='sup':x.by==S.qt;
+function dmOpen(id){S.dm=String(id);pg='dm';r();setTimeout(dmBot,80)}
+function dmBack(){S.dm='';pg='q';r()}
+function dmBot(){const b=$('#dmb');if(b)b.scrollTop=b.scrollHeight}
+function dmSend(){
+ const i=$('#dmi');if(!i)return;const t=String(i.value||'').trim();if(!t)return;const id=String(S.dm||'');if(!id)return;
+ if(t.length>600)return tt('الرسالة طويلة أوي');
+ S.q.push({i:Date.now().toString(36)+Math.random().toString(36).slice(2,6),dm:id,by:S.sup?'sup':qt(),sup:S.sup?1:0,t:t,d:day()});
+ i.value='';sv();setTimeout(dmBot,150)
+}
+function dmPage(a){
+ const id=String(S.dm||''),q=Q(id),back=`<button class="ln" onclick="dmBack()">رجوع</button>`;
+ if(!q)return `<div class="card"><h2>المناقشة</h2><p>مش لاقي السؤال ده، ارجع للأسئلة.</p>${back}</div>`;
+ const ms=dmOf(id),bub=ms.map(x=>`<div style="align-self:${dmMine(x)?'flex-end':'flex-start'};max-width:84%;background:${dmMine(x)?'var(--a)':'var(--c)'};color:${dmMine(x)?'var(--ac)':'var(--ink)'};border:var(--bd);border-radius:14px;padding:8px 11px;word-break:break-word;white-space:pre-wrap">${e(x.t)}<div style="font-size:10px;opacity:.6;margin-top:2px">${e(x.d||'')}</div></div>`).join('');
+ return `<div class="card" style="margin-bottom:0"><div style="display:flex;align-items:center;gap:8px">${back}<b style="flex:1">مناقشة</b><small>${ms.length} رسالة</small></div>
+ <div style="background:var(--nv);border:var(--bd);border-radius:10px;padding:8px;margin-top:8px"><small style="opacity:.7">السؤال</small><div>${e(q.t)}</div>${q.r?`<small style="color:var(--b)">↩ ${e(q.r)}</small>`:''}</div></div>
+ <div class="card" style="margin-top:10px;padding:8px"><div id="dmb" style="max-height:50vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px">${bub||'<small style="opacity:.6;text-align:center">لسه مفيش رسائل، اكتب أول رسالة.</small>'}</div>
+ <div style="display:flex;gap:6px;margin-top:8px;align-items:center"><input id="dmi" placeholder="اكتب رسالة..." style="flex:1;margin:0" onkeydown="if(event.key=='Enter'&&!event.shiftKey){event.preventDefault();dmSend()}"><button onclick="dmSend()">إرسال</button></div></div>`;
+}
 function r0(){document.body.className=thSel();try{const mc=document.querySelector('meta[name=theme-color]'),av=getComputedStyle(document.body).getPropertyValue('--a').trim();if(mc&&av)mc.setAttribute('content',av)}catch(x){}const m=S.me?U(S.me):0,a=A(),app=$('#app');
  if(!m&&!S.sup){app.innerHTML=login();return}
  if(m&&m.st=='no'&&!S.sup){app.innerHTML=hero(0,'أهلاً '+e(m.name))+`<div class="card"><h2>طلبك اترفض</h2>${m.why?'<p>السبب: '+e(m.why)+'</p>':''}<button class="big" onclick="out()">تمام</button></div>`;return}
  if(m&&m.st=='p'&&!S.sup){app.innerHTML=hero(0,'أهلاً '+e(m.name))+`<div class="card"><h2>طلبك اتبعت</h2>استنى موافقة المشرف عشان تدخل.<br><button class="ln" onclick="out()">خروج</button></div>`;return}
  ;
  const need=0;
- let body=pg=='home'?home(a):pg=='more'?more():pg=='jt'&&S.sup?jt():pg=='h'?(a?att(a):attSup()):pg=='t'?pgSplit(tasks(a),'t'):(pg=='q'||pg=='n')?notes()+quest(a,S.sup&&!S.view):pg=='a'?album():(pg=='c'||pg=='p')?pgSplit(tasks(a),'p')+contests(a,S.sup&&!S.view):pg=='s'?sets(a):pg=='r'?(S.sup?rep():''):mgr();
+ let body=pg=='dm'?dmPage(a):pg=='home'?home(a):pg=='more'?more():pg=='jt'&&S.sup?jt():pg=='h'?(a?att(a):attSup()):pg=='t'?pgSplit(tasks(a),'t'):(pg=='q'||pg=='n')?notes()+quest(a,S.sup&&!S.view):pg=='a'?album():(pg=='c'||pg=='p')?pgSplit(tasks(a),'p')+contests(a,S.sup&&!S.view):pg=='s'?sets(a):pg=='r'?(S.sup?rep():''):mgr();
  const tabs=nav;
- app.innerHTML=(S.view?`<div class="bn">بتعرض حساب ${e(a.name)} <button class="ln" style="color:#fff" onclick="S.view=0;pg='m';sv()">رجوع</button></div>`:'')+hero(a,'خدمة أبطال الأيمان')+wl(a)+body+`<nav>${tabs.map(([k,i,n])=>`<button class="${(pg==k||(k=='c'&&pg=='p')||(k=='more'&&['q','n','a','m','r','h','jt'].includes(pg)))?'s':''}" onclick="go('${k}')"><i>${i}</i>${n}</button>`).join('')}</nav>`}
+ app.innerHTML=(S.view?`<div class="bn">بتعرض حساب ${e(a.name)} <button class="ln" style="color:#fff" onclick="S.view=0;pg='m';sv()">رجوع</button></div>`:'')+hero(a,'خدمة أبطال الأيمان')+wl(a)+body+`<nav>${tabs.map(([k,i,n])=>`<button class="${(pg==k||(k=='c'&&pg=='p')||(k=='more'&&['q','n','a','m','r','h','jt','dm'].includes(pg)))?'s':''}" onclick="go('${k}')"><i>${i}</i>${n}</button>`).join('')}</nav>`}
 const clkT=()=>{const d=new Date();return d.toLocaleTimeString('ar-EG-u-nu-latn',{hour:'2-digit',minute:'2-digit',hour12:true})+' · '+d.toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'})};
 const wl=a=>{const n=S.sup&&!S.view?(S.sn||''):(a&&a.name||'');return `<div class="card wl"><b>أهلاً ${e(n||'يا مشرف')} 👋</b><span id="wlt">${clkT()}</span></div>`};
 const clk=()=>{const x=document.getElementById('wlt');if(x)x.textContent=clkT()};setInterval(clk,1000);
@@ -505,4 +529,5 @@ async function vInit(){if(/[?&]verse=1/.test(location.search)){history.replaceSt
  try{if(navigator.onLine)await vSub()}catch(x){}}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 setInterval(tickQR,1000);setInterval(sync,20000);addEventListener('online',sync);addEventListener('offline',ui);r();tickQR();sync();vInit();</script></body></html>
+
 
