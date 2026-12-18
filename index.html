@@ -678,7 +678,7 @@ function r0(){S.theme=thSel();document.body.className=S.theme;try{const mc=docum
  const need=0;
  let body=pg=='dm'?dmPage(a):pg=='home'?home(a):pg=='more'?more():pg=='jt'&&S.sup?jt():pg=='h'?(a?att(a):attSup()):pg=='t'?pgSplit(tasks(a),'t'):(pg=='q'||pg=='n')?notes()+quest(a,S.sup&&!S.view):pg=='a'?album():(pg=='c'||pg=='p')?pgSplit(tasks(a),'p')+contests(a,S.sup&&!S.view):pg=='s'?sets(a):pg=='r'?(S.sup?rep():''):pg=='m'?supHub():mgr();
  const tabs=nav();
- app.innerHTML=(S.view?`<div class="bn">بتعرض حساب ${e(a.name)} <button class="ln" style="color:#fff" onclick="S.view=0;pg='m';sv()">رجوع</button></div>`:'')+hero(a,'خدمة أبطال الأيمان')+wl(a)+body+`<nav>${tabs.map(([k,i,n])=>`<button class="${(pg==k||(k=='c'&&pg=='p')||(k=='s'&&['q','n','a'].includes(pg))||(k=='m'&&['r','h','jt'].includes(pg)))?'s':''}" onclick="go('${k}')"><i>${i}</i>${n}</button>`).join('')}</nav>`}
+ app.innerHTML=(S.view?`<div class="bn">بتعرض حساب ${e(a.name)} <button class="ln" style="color:#fff" onclick="S.view=0;pg='m';sv()">رجوع</button></div>`:'')+hero(a,'خدمة أبطال الأيمان')+spaceBar()+wl(a)+body+`<nav>${tabs.map(([k,i,n])=>`<button class="${(pg==k||(k=='c'&&pg=='p')||(k=='s'&&['q','n','a'].includes(pg))||(k=='m'&&['r','h','jt'].includes(pg)))?'s':''}" onclick="go('${k}')"><i>${i}</i>${n}</button>`).join('')}</nav>`}
 const clkT=()=>{const d=new Date();return d.toLocaleTimeString('ar-EG-u-nu-latn',{hour:'2-digit',minute:'2-digit',hour12:true})+' · '+d.toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'})};
 const wl=a=>{const n=S.sup&&!S.view?(S.sn||''):(a&&a.name||'');return `<div class="card wl"><b>أهلاً ${e(n||'يا مشرف')} 👋</b><span id="wlt">${clkT()}</span></div>`};
 const clk=()=>{const x=document.getElementById('wlt');if(x)x.textContent=clkT()};setInterval(clk,1000);
@@ -804,7 +804,7 @@ async function vSub(){const key=await rpc('push_public_key');if(!key)throw new E
  const same=s=>{try{const k=new Uint8Array(s.options.applicationServerKey);return k.length==kb.length&&k.every((v,i)=>v==kb[i])}catch(x){return true}};
  if(sub&&!same(sub)){await sub.unsubscribe();sub=null}
  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:kb});
- const j=sub.toJSON();await rpc('push_save',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_time:(S.pv&&S.pv.t)||'08:00',p_tz:vtz(),p_enabled:true});return sub}
+ const j=sub.toJSON();await rpc('push_save',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_time:(S.pv&&S.pv.t)||'08:00',p_tz:vtz(),p_enabled:true});try{const ow=S.sup?'sup':qt();if(S.sup)await rpcT('push_set_owner',{p_endpoint:j.endpoint,p_owner:ow},await bearer());else await rpc('push_set_owner',{p_endpoint:j.endpoint,p_owner:ow})}catch(x){}return sub}
 async function vOn(){if(!pushOK())return tt('المتصفح ده مش بيدعم التنبيهات');if(!navigator.onLine)return tt('محتاج نت عشان تشغّل الإشعارات');
  try{const p=await Notification.requestPermission();if(p!='granted'){r();return tt('لازم تسمح بالإشعارات للتطبيق من إعدادات الموبايل')}
   await vSub();S.pv={...(S.pv||{}),on:1};save();r();tt('اتشغّلت الإشعارات ✓')}
@@ -823,13 +823,16 @@ async function askNotif(){try{if(!pushOK()||!navigator.onLine||(IOS&&!STAND))ret
 const vcard=()=>{if(!S.me&&!S.sup)return '';if(IOS&&!STAND)return `<div class="card"><h2>آية اليوم</h2><button class="ln" onclick="showVerse()">اقرأ آية النهاردة</button><hr><b>عشان توصلك التنبيهات على الآيفون لازم تثبّت التطبيق:</b>${iosHow()}</div>`;const P=S.pv||{},ok=pushOK(),den=ok&&Notification.permission=='denied',on=!!(P.on&&ok&&Notification.permission=='granted');
  return `<div class="card"><h2>آية اليوم</h2><p><small>كل يوم آية مختلفة ليك، وتوصلك في تنبيه برة التطبيق.</small></p><button class="ln" onclick="showVerse()">اقرأ آية النهاردة</button>`+
  (ok?`<hr><label>وقت التنبيه كل يوم</label><input id="vt" type="time" value="${e(P.t||'08:00')}" onchange="vTime(this.value)">${den?'<p><small>الإشعارات مقفولة للتطبيق، فعّلها من إعدادات الموبايل ثم ارجع هنا.</small></p>':''}<button class="big" onclick="${on?'vOff()':'vOn()'}">${on?'إيقاف الإشعارات':'تشغيل الإشعارات'}</button>${on?'<div style="text-align:center"><button class="ln" onclick="vTest()">ابعتلي تنبيه تجريبي</button></div>':''}`:(IOS?'<p><small>التنبيهات محتاجة iOS 16.4 أو أحدث. حدّث الآيفون وجرّب تاني.</small></p>':'<p><small>المتصفح ده مش بيدعم التنبيهات. افتح التطبيق من كروم على أندرويد.</small></p>'))+`</div>`};
+async function usg(){if(!S.sup||!navigator.onLine)return;try{const u=await rpc('usage_info');if(u&&+u.db_bytes>0){S.usg={d:+u.db_bytes,s:+(u.storage_bytes||0),ld:+(u.limit_db||524288000),ls:+(u.limit_storage||1073741824),t:Date.now()};save();const f=document.activeElement;if(!(f&&/INPUT|TEXTAREA|SELECT/.test(f.tagName)))r()}}catch(x){}}
+const mbv=n=>Math.round((+n||0)/1048576);
+const spaceBar=()=>{const u=S.usg;if(!u||!S.sup||S.view)return '';const p=Math.max(u.d/u.ld,u.s/u.ls)*100;if(p<80)return '';const crit=p>=95;return `<div class="card" style="border:1px solid ${crit?'#ff5a5a':'#ffb300'};background:${crit?'#ff5a5a22':'#ffb30022'}"><b>${crit?'المساحة خلصت تقريباً':'المساحة قرّبت تخلص'}</b><p style="margin:6px 0"><small>الداتابيز: ${mbv(u.d)} من ${mbv(u.ld)} ميجا · الملفات: ${mbv(u.s)} من ${mbv(u.ls)} ميجا</small></p><small>امسح صور قديمة من ألبوم الصور أو إشعارات قديمة عشان الرفع ميقفش.</small></div>`};
 async function vInit(){if(/[?&]verse=1/.test(location.search)){history.replaceState(null,'',location.pathname);setTimeout(showVerse,400)}
  if(/[?&]notice=1/.test(location.search)){history.replaceState(null,'',location.pathname);if(S.me||S.sup){pg='n';r()}}
  if(!pushOK())return;navigator.serviceWorker.addEventListener('message',m=>{if(m.data&&m.data.t=='verse')showVerse();if(m.data&&m.data.t=='notice'&&(S.me||S.sup)){pg='n';r()}});
  const P=S.pv;if(!P||!P.on)return;if(Notification.permission!='granted'){S.pv.on=0;save();return}
  try{if(navigator.onLine)await vSub()}catch(x){}}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-setInterval(tickQR,1000);setInterval(sync,20000);addEventListener('online',sync);addEventListener('offline',ui);r();tickQR();sync();vInit();</script>
+setInterval(tickQR,1000);setInterval(sync,20000);addEventListener('online',sync);addEventListener('offline',ui);r();tickQR();sync();vInit();usg();setInterval(usg,3600000);</script>
 <script>
 /* ===== UI shell enhancements: 4-tab nav, back bar, one primary action ===== */
 (function(){
