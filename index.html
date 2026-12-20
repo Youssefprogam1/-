@@ -480,16 +480,16 @@ async function pull(t){const since=new Date((S.lp||0)-6e5).toISOString();
  for(const w of rows){S.lp=Math.max(S.lp||0,Date.parse(w.updated_at)||0);const k=w.kind,d=(KS.includes(k)&&!(w.data&&w.data._x))?san(k,w.data):(w.data||{});
   if(k=='cfg'){if((d._t||0)>(S.ft||0)){S.fast=d.fast;S.com=d.com||'';S.lock=d.lock?1:0;S.ft=d._t;S.sg.cfg={k:'cfg',s:hh(String(S.fast)+'|'+(S.com||'')+'|'+(S.lock?1:0))};ch=1}continue}
   if(k=='u'&&!S.sup&&d&&(d.st=='ok'||d.st=='no')&&S.me&&w.id==S.me){const q0=U(S.me);if(q0&&q0.st!=d.st){q0.st=d.st;q0.why=d.why;delete S.qq[w.id];S.sg[w.id]={k:'u',s:hh(JSON.stringify(q0,(a,v)=>a=='_t'?undefined:v))};ch=1}}
-  if(!KS.includes(k)||!IDR.test(String(w.id))||S.qq[w.id]||d===null)continue;const L=S[k],ix=L.findIndex(x=>ik(x)==w.id),sg=()=>hh(JSON.stringify(d,(a,v)=>a=='_t'?undefined:v));
+  if(!KS.includes(k)||!IDR.test(String(w.id))||(S.qq[w.id]&&!(k=='u'&&!S.sup&&String(w.id)==String(S.me)))||d===null)continue;const L=S[k],ix=L.findIndex(x=>ik(x)==w.id),sg=()=>hh(JSON.stringify(d,(a,v)=>a=='_t'?undefined:v));
   if(d._x){if(ix>=0){L.splice(ix,1);delete S.sg[w.id];ch=1}continue}
   if(k=='q'&&!d.dm){if(ix<0&&S.sup&&!d.r)nq++;else if(ix>=0&&!L[ix].r&&d.r&&d.by&&d.by==S.qt)nr++}if(k=='q'&&d.dm&&ix<0&&dmSeen&&d.by!=(S.sup?'sup':S.qt)){const pq=S.q.find(x=>ik(x)==d.dm);if(pq&&(S.sup||pq.by==S.qt))ntf('رسالة جديدة 💬',String(d.t||'').slice(0,60),'dm'+d.dm)}if(ix<0){L.push(d);S.sg[w.id]={k,s:sg()};ch=1}else if((d._t||0)>(L[ix]._t||0)){L[ix]=d;S.sg[w.id]={k,s:sg()};ch=1}}
  if(dedupe())ch=1;if(S.synced){if(nq)ntf('سؤال جديد 💬','وصلك '+(nq>1?nq+' أسئلة جديدة':'سؤال جديد'),'q');if(nr)ntf('رد على سؤالك 💬','المشرف رد على سؤالك','r')}return ch}
 async function sync(){if(!SB.url||busy||!navigator.onLine){ui();return}busy=1;
- try{ER='';diff();const t=await bearer();let pe=0;const snap={...S.qq},ks=Object.keys(snap).filter(i=>S.sup||['u','q','pu'].includes(snap[i].k)),now=new Date().toISOString();
+ try{ER='';diff();const t=await bearer();let pe=0;const ch=await pull(t);dmSeen=1;const snap={...S.qq},ks=Object.keys(snap).filter(i=>S.sup||['u','q','pu'].includes(snap[i].k)),now=new Date().toISOString();
   if(ks.length){const rows=ks.map(i=>{const q=snap[i];if(q.x)return{id:i,kind:q.k,data:{_x:1,_t:q.t},updated_at:now};if(q.k=='cfg')return{id:'cfg',kind:'cfg',data:{fast:S.fast,com:S.com||'',lock:S.lock?1:0,_t:S.ft},updated_at:now};const it=S[q.k].find(x=>ik(x)==i);return it?{id:i,kind:q.k,data:it,updated_at:now}:null}).filter(Boolean);
    if(rows.length){try{const p=await fx(SB.url+'/rest/v1/items?on_conflict=id',{method:'POST',headers:{...HD(t),Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows)});if(!p.ok){ER='push '+p.status+' '+(await p.text()).slice(0,90);throw 1}}catch(x){pe=1;if(!ER)ER='push '+(x&&x.message||x)}}
    if(!pe)ks.forEach(i=>{if(S.qq[i]&&S.qq[i].t===snap[i].t)delete S.qq[i]})}
-  const ch=await pull(t);dmSeen=1;if(S.sup){try{const pv=await rpcT('sup_private',{},t),ps=JSON.stringify(pv);if(ps!==PRVs){PRV=pv||{};PRVs=ps;PRVd=1}}catch(x){}}ST=pe?0:1;diff();save();const f=document.activeElement;if((ch||PRVd)&&!(f&&/INPUT|TEXTAREA/.test(f.tagName))){PRVd=0;r()}}catch(x){ST=0;if(!ER)ER=String(x&&x.message||x)}
+  if(S.sup){try{const pv=await rpcT('sup_private',{},t),ps=JSON.stringify(pv);if(ps!==PRVs){PRV=pv||{};PRVs=ps;PRVd=1}}catch(x){}}ST=pe?0:1;diff();save();const f=document.activeElement;if((ch||PRVd)&&!(f&&/INPUT|TEXTAREA/.test(f.tagName))){PRVd=0;r()}}catch(x){ST=0;if(!ER)ER=String(x&&x.message||x)}
  busy=0;ui()}
 function ui(){const el=$('#st');if(!el)return;el.textContent=navigator.onLine&&!ER?'🟢 أونلاين':'🔴 أوفلاين'}
 
