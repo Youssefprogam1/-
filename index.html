@@ -987,6 +987,29 @@ setInterval(tickQR,1000);setInterval(sync,20000);addEventListener('online',sync)
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
 </script>
+
+<script>
+/* تحديث تلقائي: أول ما البرنامج يرجع للشاشة، يشوف لو فيه نسخة جديدة ويعمل ريفرش لوحده */
+const BUILD='2026-12-22a';
+(function(){
+  var last=0;
+  async function chkNew(){
+    if(!navigator.onLine) return;
+    if(Date.now()-last<45000) return;
+    last=Date.now();
+    try{
+      var r=await fetch('index.html?ts='+Date.now(),{cache:'no-store'});
+      if(!r.ok) return;
+      var t=await r.text();
+      var m=t.match(/const BUILD='([^']+)'/);
+      if(m&&m[1]&&m[1]!==BUILD){ location.reload(); }
+    }catch(x){}
+  }
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) chkNew(); });
+  window.addEventListener('focus',chkNew);
+  setTimeout(chkNew,4000);
+})();
+</script>
 </body></html>
 
 
