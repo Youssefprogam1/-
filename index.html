@@ -491,7 +491,7 @@ async function sync(){if(!SB.url||busy||!navigator.onLine){ui();return}if(S.me&&
    if(!pe)ks.forEach(i=>{if(S.qq[i]&&S.qq[i].t===snap[i].t)delete S.qq[i]})}
   if(S.sup){try{const pv=await rpcT('sup_private',{},t),ps=JSON.stringify(pv);if(ps!==PRVs){PRV=pv||{};PRVs=ps;PRVd=1}}catch(x){}}ST=pe?0:1;diff();save();const f=document.activeElement;if((ch||PRVd)&&!(f&&/INPUT|TEXTAREA/.test(f.tagName))){PRVd=0;r()}}catch(x){ST=0;if(!ER)ER=String(x&&x.message||x)}
  busy=0;ui()}
-function ui(){const el=$('#st');if(!el)return;el.textContent=navigator.onLine&&!ER?'🟢 أونلاين':'🔴 أوفلاين'}
+function ui(){const el=$('#st');if(!el)return;el.textContent=navigator.onLine&&!ER?'🟢 أونلاين':'🔴 '+(ER?ER.slice(0,140):'أوفلاين')}
 
 const T=[['b','صبحت على بابا يسوع (صلاة باكر)',10],['a','صليت بالأجبية',20],['c','اعترفت',50],['m','5 ميطانيات',20],['j','فرحت قلب ربنا',10],['s','الصلاة السهمية',10],['g','قريت الإنجيل',10]];
 const V=['الرب راعيَّ فلا يعوزني شيء (مز 23: 1)','أستطيع كل شيء في المسيح الذي يقويني (في 4: 13)','اطلبوا أولاً ملكوت الله وبره (مت 6: 33)','الرب نوري وخلاصي، ممن أخاف؟ (مز 27: 1)','تعالوا إليّ يا جميع المتعبين والثقيلي الأحمال وأنا أريحكم (مت 11: 28)','لا تخف لأني معك (إش 41: 10)','كن أميناً إلى الموت فسأعطيك إكليل الحياة (رؤ 2: 10)'];
